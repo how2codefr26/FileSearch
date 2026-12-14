@@ -10,7 +10,7 @@ FileSearch 是一款原生 macOS 文件名搜索工具。输入记得的名称�
 
 使用 Swift / AppKit 构建，以 SQLite 保存本地索引、以 FSEvents 跟踪目录变化；搜索不依赖 Spotlight 的索引内容，无账号、云端查询或 AI 服务，应用没有联网功能。
 
-**当前版本：v0.11 测试版，支持简体中文与 English。** 支持 Apple Silicon，最低构建目标为 macOS 14；现有验证来自 M1 / macOS 26.6.2。尚未完成正式分发签名、公证及跨系统兼容性验收。
+**当前版本 v0.11.2：默认不收录任何目录（含示例）、访问缺口按原因分组、未变化的事件批次不再重写全量快照。下方公开下载对应 v0.11.2 测试版。** 支持 Apple Silicon，最低构建目标为 macOS 14；现有验证来自 M1 / macOS 26.6.2。尚未完成正式分发签名、公证及跨系统兼容性验收。
 
 [English](README.en.md) · [使用指南](docs/USAGE.md) · [开发与验证](docs/DEVELOPMENT.md) · [实现架构](docs/ARCHITECTURE.md) · [验证记录](docs/VALIDATION.md) · [路线图](docs/ROADMAP.md)
 
@@ -40,10 +40,10 @@ FileSearch 是一款原生 macOS 文件名搜索工具。输入记得的名称�
 
 ## 下载应用，无需编译
 
-**[下载 FileSearch v0.11 · Apple Silicon](https://github.com/how2codefr26/FileSearch/raw/refs/tags/v0.11/downloads/FileSearch-v0.11-macOS-arm64.zip)** · [SHA-256 校验文件](https://github.com/how2codefr26/FileSearch/raw/refs/tags/v0.11/downloads/FileSearch-v0.11-macOS-arm64.zip.sha256) · [版本说明与全部文件](https://github.com/how2codefr26/FileSearch/releases/tag/v0.11)
+**[下载 FileSearch v0.11.2 · Apple Silicon](https://github.com/how2codefr26/FileSearch/raw/refs/tags/v0.11.2/downloads/FileSearch-v0.11.2-macOS-arm64.zip)** · [SHA-256 校验文件](https://github.com/how2codefr26/FileSearch/raw/refs/tags/v0.11.2/downloads/FileSearch-v0.11.2-macOS-arm64.zip.sha256) · [版本说明与全部文件](https://github.com/how2codefr26/FileSearch/releases/tag/v0.11.2)
 
 1. 下载并解压 ZIP，把 **FileSearch.app** 拖入“应用程序”。
-2. 双击启动；初次先搜索随附的日常示例，再在“设置 → 添加目录…”选择自己的目录。
+2. 双击启动；默认不收录任何目录（包括随附示例），在“设置 → 添加目录…”选择自己的目录后才开始收录。
 3. 在“设置 → 界面语言”中选择简体中文或 English，即时生效并保存。
 
 应用包已包含可执行程序、图标、示例和中英文说明；使用者不需要 Python、Swift 或 Xcode。当前只提供 M 系列 Mac 版本，最低目标 macOS 14；Intel 尚不支持。
@@ -75,7 +75,7 @@ open app/dist/FileSearch.app
 
 ### 第一次搜索
 
-1. 启动后先试搜随附示例：名称输入 `notes`，后缀输入 `pdf, tar.gz`。
+1. 默认不收录示例；如需以示例验收，启动时加 `--include-sample`，再试搜：名称输入 `notes`，后缀输入 `pdf, tar.gz`。
 2. 在“设置 → 添加目录…”中选择需要搜索的**内置本地磁盘目录**。
 3. 等待收录完成，再输入自己的文件名。默认不会自动收录个人目录或整块磁盘。
 4. 需要桌面随手查找时，在设置开启“显示常驻桌面搜索窗”。
@@ -111,7 +111,7 @@ open app/dist/FileSearch.app
 IndexService：合并待核对目录、暂停恢复、历史事件处理
    ↓ 事务更新
 SQLite：目录、文件身份、元数据与事件检查点
-   ↓ 生成并原子替换
+   ↓ 仅条目实际变化时生成并原子替换
 版本化二进制快照（内存映射）
    ↓ 后台检索、全量计数、排序与旧查询取消
 AppKit：主窗口 / 桌面搜索窗 / 菜单栏
@@ -128,7 +128,7 @@ python3 app/test.py --layout
 
 测试只创建仓库内的隔离样例。必须检查 `app/results/core-tests.json` 中的 `automatic_fsevents_tested`：为 `false` 时，不能将自动同步算作已通过。布局检查不等同人工视觉验收。
 
-本版使用日常主题的百万条**合成元数据**重新验证查询，并通过独立 SQLite oracle 核对命中总数与前 500 项排序。该实验不包含首次扫描、UI 延迟或完整启动，也不代表与其他产品的性能比较。实际结果和边界见[验证记录](docs/VALIDATION.md)。
+v0.11 曾使用日常主题的百万条**合成元数据**验证查询，并通过独立 SQLite oracle 核对命中总数与前 500 项排序；**v0.11.2 未重跑该基准**。该实验不包含首次扫描、UI 延迟或完整启动，也不代表与其他产品的性能比较。实际结果和边界见[验证记录](docs/VALIDATION.md)。
 
 ## 项目结构
 
@@ -152,7 +152,7 @@ CONTRIBUTING.md             问题反馈与贡献说明
 
 - 当前只接受内置本地磁盘目录；外置磁盘、网络卷、云盘占位文件及多卷行为尚未完整验证。
 - 不跟随符号链接、不展开软件包内部；不同路径的硬链接保留。索引目录固定排除。
-- 尚无完整全盘引导、权限恢复、逐范围覆盖报告、SQLite 损坏恢复和大目录扫描峰值控制。
+- 尚无完整全盘引导、权限恢复、SQLite 损坏恢复和大目录扫描峰值控制；访问缺口已按原因分组列出路径，但仍无逐范围覆盖报告。
 - 尚未完成 Intel 构建、macOS 14/15 实机兼容矩阵、多屏／空间／输入法／VoiceOver 等全面验收。
 - 系统小组件已于 v0.8 移除，当前桌面体验由常驻窗口提供。
 - Developer ID 签名、公证、跨机器安装、完整启动与唤出性能仍待完善。

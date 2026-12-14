@@ -1,6 +1,53 @@
 import Foundation
 import Darwin
 
+// Access gaps are no longer a bare count: keep the path and a reason so the
+// settings UI can group them and point at the ones a user can actually fix.
+enum GapReason: String {
+    case permission, protected, crossDevice, changed, unconfirmed, other
+    var label: String {
+        if L10n.language == .english {
+            switch self {
+            case .permission: return "Permission denied"
+            case .protected: return "macOS protected folder"
+            case .crossDevice: return "Other volume"
+            case .changed: return "Changed during scan"
+            case .unconfirmed: return "Location needs reconfirmation"
+            case .other: return "Other"
+            }
+        }
+        switch self {
+        case .permission: return "权限受限"
+        case .protected: return "系统保护目录（macOS 限制）"
+        case .crossDevice: return "其他磁盘/卷"
+        case .changed: return "扫描期间发生变化"
+        case .unconfirmed: return "需要重新选择目录"
+        case .other: return "其他"
+        }
+    }
+    var actionable: Bool { self != .protected }
+}
+struct AccessGap: Hashable {
+    let path: String
+    let reason: GapReason
+    var label: String { reason.label }
+}
+func classifyGap(_ path: String, _ kind: String) -> GapReason {
+    switch kind {
+    case "unconfirmed": return .unconfirmed
+    case "crossDevice": return .crossDevice
+    case "changed": return .changed
+    case "outside": return .other
+    case "permission":
+        // TCC-protected folders under ~/Library are expected to be unreadable
+        // without Full Disk Access; they are reported separately, not as a defect.
+        let home = NSHomeDirectory()
+        if path.hasPrefix(home + "/Library/") || path.hasPrefix(home + "/Library") { return .protected }
+        return .permission
+    default: return .other
+    }
+}
+
 func canonical(_ s:String)->String {
     String(String.UnicodeScalarView(s.precomposedStringWithCanonicalMapping.unicodeScalars.map { $0.value >= 65 && $0.value <= 90 ? UnicodeScalar($0.value+32)! : $0 }))
 }
@@ -32,7 +79,14 @@ struct FileEntry:Equatable {
         return kind==1 ? "文件夹":kind==2 ? "软件包":kind==3 ? "链接":"文件"
     }
 }
-struct RootScope { var id:UInt32;var path:String;var sample:Bool;var volume:String }
+struct RootScope {
+    var id: UInt32
+    var path: String
+    var sample: Bool
+    var volume: String
+    var identity: String?
+    var needsSelection = false
+}
 struct SearchOptions { var text:String;var suffixes:[String]=[];var kind:Int = -1;var roots:Set<UInt32>=[];var sort:String="relevance";var limit:Int=50 }
 struct SearchPage {var entries:[FileEntry];var total:Int;var generation:UInt64}
 final class CancellationGate:@unchecked Sendable {
@@ -50,10 +104,11 @@ struct Ranked {var row:Int;var rank:Int}
 final class SearchSnapshot:@unchecked Sendable {
     let storage:NSData;let base:UnsafeRawPointer;let rows:UnsafePointer<PackedEntry>;let parents:UnsafePointer<PackedParent>;let pool:UnsafePointer<UInt8>
     let count:Int;let parentCount:Int;let generation:UInt64
-    init(url:URL)throws {
+    init(url:URL, allowLegacy:Bool = true)throws {
         storage=try NSData(contentsOf:url,options:.alwaysMapped);base=storage.bytes
         guard storage.length>=40,MemoryLayout<PackedEntry>.stride==64 else{throw SearchFailure.message("索引缓存头不完整，需要重建。")}
-        guard memcmp(base,"MACIDX02",8)==0 else{throw SearchFailure.message("索引缓存版本不匹配，需要重建。")}
+        let currentFormat = memcmp(base,"MACIDX03",8) == 0
+        guard currentFormat || (allowLegacy && memcmp(base,"MACIDX02",8) == 0) else{throw SearchFailure.message("索引缓存版本不匹配，需要重建。")}
         let n=base.load(fromByteOffset:8,as:UInt64.self),d=base.load(fromByteOffset:16,as:UInt64.self),b=base.load(fromByteOffset:24,as:UInt64.self)
         guard n<=UInt64((storage.length-40)/64),d<=UInt64(storage.length/16),b<=UInt64(storage.length),40+n*64+d*16+b==UInt64(storage.length) else{throw SearchFailure.message("索引缓存长度不一致，需要重建。")}
         count=Int(n);parentCount=Int(d);generation=base.load(fromByteOffset:32,as:UInt64.self)
@@ -120,38 +175,6 @@ final class SearchSnapshot:@unchecked Sendable {
     }
 }
 
-struct ScanResult {var entries:[FileEntry];var failures:[String]}
-func scanDirectory(_ directory:String,root:RootScope,excluded:[String]=[],cancel:()->Bool={false})->ScanResult {
-    let fm=FileManager.default;var found=[FileEntry](),failures=[String](),visited=Set<String>()
-    let rootURL=URL(fileURLWithPath:directory)
-    var rootStat=stat();guard lstat(root.path,&rootStat)==0 else{return ScanResult(entries:[],failures:[root.path])}
-    var allowedDevices:Set<Int32>=[rootStat.st_dev]
-    if root.path=="/" {var dataStat=stat();if lstat("/System/Volumes/Data",&dataStat)==0{allowedDevices.insert(dataStat.st_dev)}}
-    if let identity=currentIdentity(directory){visited.insert(identity)}
-    func read(_ u:URL)->FileEntry? {
-        var s=stat();guard lstat(u.path,&s)==0 else{failures.append(u.path);return nil}
-        let mode=s.st_mode & S_IFMT
-        let isPackage=(try? u.resourceValues(forKeys:[.isPackageKey]).isPackage)==true
-        let kind:UInt32=mode==S_IFLNK ? 3:isPackage ? 2:mode==S_IFDIR ? 1:0
-        return FileEntry(root:root.id,path:u.path,name:u.lastPathComponent,norm:canonical(u.lastPathComponent),kind:kind,modified:Int64(s.st_mtimespec.tv_sec)*1000+Int64(s.st_mtimespec.tv_nsec)/1000000,dev:UInt64(UInt32(bitPattern:s.st_dev)),ino:UInt64(s.st_ino))
-    }
-    if directory != root.path,let selfEntry=read(rootURL){found.append(selfEntry);if selfEntry.kind != 1{return ScanResult(entries:found,failures:failures)}}
-    guard let enumerator=fm.enumerator(at:rootURL,includingPropertiesForKeys:[.isPackageKey],options:[],errorHandler:{u,_ in failures.append(u.path);return true}) else{return ScanResult(entries:found,failures:[directory])}
-    for case let u as URL in enumerator {
-        if cancel(){break}
-        if excluded.contains(where:{u.path==$0 || u.path.hasPrefix($0+"/")}){enumerator.skipDescendants();continue}
-        guard let e=read(u) else{continue}
-        if e.kind==1 && !allowedDevices.contains(Int32(bitPattern:UInt32(e.dev))){failures.append(u.path);enumerator.skipDescendants();continue}
-        // A symlink is a leaf. Directory identity dedup applies only to directories.
-        if e.kind==3 || e.kind==2{enumerator.skipDescendants()}
-        if e.kind==1 {
-            if !visited.insert(e.identity).inserted{enumerator.skipDescendants();continue}
-        }
-        found.append(e)
-    }
-    if !failures.isEmpty {found.removeAll{e in failures.contains{e.path==$0 || e.path.hasPrefix($0+"/")}}}
-    return ScanResult(entries:found,failures:failures)
-}
 func currentIdentity(_ path:String)->String? {
     var s=stat();guard lstat(path,&s)==0 else{return nil};return "\(UInt64(UInt32(bitPattern:s.st_dev))):\(s.st_ino)"
 }

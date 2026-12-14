@@ -1,0 +1,429 @@
+{
+  "automatic_fsevents_tested" : true,
+  "checks" : [
+    {
+      "case" : "empty-query",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-custom-OR",
+      "passed" : true
+    },
+    {
+      "case" : "compound-suffix-boundary",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-single-last-segment",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-prefix-x",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-prefix-xl",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-prefix-xlsx",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-only-no-name",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-prefix-multiple",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-prefix-compound",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-prefix-compound-dot",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-prefix-no-extension-excluded",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-prefix-folder-excluded",
+      "passed" : true
+    },
+    {
+      "case" : "multiword-AND",
+      "passed" : true
+    },
+    {
+      "case" : "NFC",
+      "passed" : true
+    },
+    {
+      "case" : "hidden-no-extension",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-excludes-folder",
+      "passed" : true
+    },
+    {
+      "case" : "literal-symbol",
+      "passed" : true
+    },
+    {
+      "case" : "literal-boolean",
+      "passed" : true
+    },
+    {
+      "case" : "literal-wildcards",
+      "passed" : true
+    },
+    {
+      "case" : "package-leaf",
+      "passed" : true
+    },
+    {
+      "case" : "symlink-leaf",
+      "passed" : true
+    },
+    {
+      "case" : "hardlink-two-paths",
+      "passed" : true
+    },
+    {
+      "case" : "exclude-all-roots",
+      "passed" : true
+    },
+    {
+      "case" : "invalid-.",
+      "passed" : true
+    },
+    {
+      "case" : "invalid-..\/pdf",
+      "passed" : true
+    },
+    {
+      "case" : "invalid-pdf\/",
+      "passed" : true
+    },
+    {
+      "case" : "invalid-*.pdf",
+      "passed" : true
+    },
+    {
+      "case" : "invalid-tar..gz",
+      "passed" : true
+    },
+    {
+      "case" : "invalid-pdf\\txt",
+      "passed" : true
+    },
+    {
+      "case" : "suffix-normalization",
+      "passed" : true
+    },
+    {
+      "case" : "preferences-roundtrip",
+      "passed" : true
+    },
+    {
+      "case" : "default-layout",
+      "passed" : true
+    },
+    {
+      "case" : "legacy-preferences-preserved",
+      "passed" : true
+    },
+    {
+      "case" : "legacy-glass-defaults",
+      "passed" : true
+    },
+    {
+      "case" : "desktop-appearance-roundtrip",
+      "passed" : true
+    },
+    {
+      "case" : "desktop-opacity-clamped",
+      "passed" : true
+    },
+    {
+      "case" : "legacy-language-default",
+      "passed" : true
+    },
+    {
+      "case" : "language-persisted",
+      "passed" : true
+    },
+    {
+      "case" : "unknown-language-preserves-settings",
+      "passed" : true
+    },
+    {
+      "case" : "english-dynamic-state",
+      "passed" : true
+    },
+    {
+      "case" : "english-result-format",
+      "passed" : true
+    },
+    {
+      "case" : "english-file-type",
+      "passed" : true
+    },
+    {
+      "case" : "checkpoint-not-advanced",
+      "passed" : true
+    },
+    {
+      "case" : "reconcile-no-change-skips-write",
+      "passed" : true
+    },
+    {
+      "case" : "reconcile-no-change-keeps-generation",
+      "passed" : true
+    },
+    {
+      "case" : "gap-classify-protected",
+      "passed" : true
+    },
+    {
+      "case" : "gap-classify-permission",
+      "passed" : true
+    },
+    {
+      "case" : "gap-classify-cross-device",
+      "passed" : true
+    },
+    {
+      "case" : "gap-classify-unconfirmed",
+      "passed" : true
+    },
+    {
+      "case" : "gap-deduplicates-by-path-and-reason",
+      "passed" : true
+    },
+    {
+      "case" : "corrupt-cache-rejected",
+      "passed" : true
+    },
+    {
+      "case" : "cache-rebuild-from-sqlite",
+      "passed" : true
+    },
+    {
+      "case" : "obsolete-query-cancelled",
+      "passed" : true
+    },
+    {
+      "case" : "live-initial",
+      "passed" : true
+    },
+    {
+      "case" : "live-create",
+      "passed" : true
+    },
+    {
+      "case" : "live-rename",
+      "passed" : true
+    },
+    {
+      "case" : "live-delete",
+      "passed" : true
+    },
+    {
+      "case" : "pause-status",
+      "passed" : true
+    },
+    {
+      "case" : "paused-no-new-rows",
+      "passed" : true
+    },
+    {
+      "case" : "resume-catches-up",
+      "passed" : true
+    },
+    {
+      "case" : "service-stops",
+      "passed" : true
+    },
+    {
+      "case" : "persisted-restart",
+      "passed" : true
+    },
+    {
+      "case" : "history-replay-after-exit",
+      "passed" : true
+    },
+    {
+      "case" : "final-stop",
+      "passed" : true
+    },
+    {
+      "case" : "sample-migration-start",
+      "passed" : true
+    },
+    {
+      "case" : "sample-migration-removes-old-results",
+      "passed" : true
+    },
+    {
+      "case" : "sample-migration-preserves-user-root",
+      "passed" : true
+    },
+    {
+      "case" : "sample-migration-preserves-files",
+      "passed" : true
+    },
+    {
+      "case" : "sample-removal-honored",
+      "passed" : true
+    },
+    {
+      "case" : "migration-stop",
+      "passed" : true
+    },
+    {
+      "case" : "sample-removed-restart",
+      "passed" : true
+    },
+    {
+      "case" : "removed-samples-not-reintroduced",
+      "passed" : true
+    },
+    {
+      "case" : "migration-final-stop",
+      "passed" : true
+    },
+    {
+      "case" : "scope-full-keeps-ordinary-dir-and-leaves",
+      "passed" : true
+    },
+    {
+      "case" : "scope-incremental-package-is-leaf",
+      "passed" : true
+    },
+    {
+      "case" : "scope-incremental-ancestor-symlink-is-leaf",
+      "passed" : true
+    },
+    {
+      "case" : "scope-incremental-state-excluded",
+      "passed" : true
+    },
+    {
+      "case" : "scope-incremental-ordinary-sibling-visible",
+      "passed" : true
+    },
+    {
+      "case" : "scope-reject-outside-and-dot-dot",
+      "passed" : true
+    },
+    {
+      "case" : "scope-picker-rejects-symlink-and-state",
+      "passed" : true
+    },
+    {
+      "case" : "scope-mid-scan-ancestor-replacement-discards-results",
+      "passed" : true
+    },
+    {
+      "case" : "scope-upgrade-keeps-sample-and-user-location",
+      "passed" : true
+    },
+    {
+      "case" : "scope-upgrade-never-exposes-legacy-cache",
+      "passed" : true
+    },
+    {
+      "case" : "scope-upgrade-removes-legacy-cache-on-disk",
+      "passed" : true
+    },
+    {
+      "case" : "scope-confirm-wrong-folder-refused",
+      "passed" : true
+    },
+    {
+      "case" : "scope-confirm-original-location-resumes-indexing",
+      "passed" : true
+    },
+    {
+      "case" : "scope-event-checkpoint-readable",
+      "passed" : true
+    },
+    {
+      "case" : "scope-live-package-event-processed",
+      "passed" : true
+    },
+    {
+      "case" : "scope-live-package-no-generation-bump",
+      "passed" : true
+    },
+    {
+      "case" : "scope-live-package-stays-leaf",
+      "passed" : true
+    },
+    {
+      "case" : "scope-live-sibling-still-updates",
+      "passed" : true
+    },
+    {
+      "case" : "scope-live-sibling-bumps-generation",
+      "passed" : true
+    },
+    {
+      "case" : "scope-service-stop",
+      "passed" : true
+    },
+    {
+      "case" : "scope-stale-cache-fixture-matches-generation",
+      "passed" : true
+    },
+    {
+      "case" : "scope-confirmation-survives-restart",
+      "passed" : true
+    },
+    {
+      "case" : "scope-rejects-old-format-even-with-current-generation",
+      "passed" : true
+    },
+    {
+      "case" : "scope-service-stop",
+      "passed" : true
+    },
+    {
+      "case" : "scope-replaced-symlink-root-refused",
+      "passed" : true
+    },
+    {
+      "case" : "scope-replaced-real-root-refused",
+      "passed" : true
+    },
+    {
+      "case" : "scope-restart-quarantines-replaced-root",
+      "passed" : true
+    },
+    {
+      "case" : "scope-replaced-root-no-old-or-new-results",
+      "passed" : true
+    },
+    {
+      "case" : "scope-explicit-approval-of-replacement",
+      "passed" : true
+    },
+    {
+      "case" : "scope-service-stop",
+      "passed" : true
+    },
+    {
+      "case" : "scope-no-outside-names-in-any-published-snapshot",
+      "passed" : true
+    }
+  ],
+  "count" : 105,
+  "fixture" : "\/Users\/apple\/.codex\/.chatgpt-projects\/g-p-6ad5cfc2c7d481919b944041120a3142\/github-filesearch\/app\/testdata\/BE7647DD-E219-4E2E-BE93-9F64F549AAD1\/测试 100%_目录",
+  "last_state" : "范围已核对",
+  "live_updates" : 22
+}

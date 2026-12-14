@@ -1,4 +1,4 @@
-# FileSearch v0.11
+# FileSearch v0.11.2
 
 A native Mac utility for searching file and folder names in locations you choose. It includes a main window and an optional persistent desktop search window. There is no network functionality.
 
@@ -8,7 +8,9 @@ Unzip the application package, move FileSearch.app into Applications, and open i
 
 The application starts in Simplified Chinese by default, including on an existing installation. Use the same language selector to switch back. File names and paths remain unchanged. Standard macOS dialogs and system-generated errors may follow your system language.
 
-Initially, only the generated sample files are indexed. The examples use everyday topics: weekend notes, reading lists, daily lists, and weekly plans. In **Settings → Add Folder…**, choose the internal disk folders you want to search. Previously removed sample locations will not be added back automatically.
+No folder is indexed by default, including the bundled samples. The sample files are enrolled only for acceptance/smoke runs via `--include-sample`. In **Settings → Add Folder…**, choose the internal disk folders you want to search. Previously removed sample locations will not be added back automatically.
+
+When upgrading from v0.11, quit the previous app first. In Settings, click **Select Again…** beside each personal folder and choose the same folder to resume searching.
 
 ## Search
 

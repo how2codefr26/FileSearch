@@ -1,0 +1,109 @@
+{
+  "version": "0.11.2",
+  "archive": "/Users/apple/.codex/.chatgpt-projects/g-p-6ad5cfc2c7d481919b944041120a3142/github-filesearch/app/release/FileSearch-v0.11.2-macOS-arm64.zip",
+  "sha256": "138056904ef80f929c127926ac71a6d4f7138ab4683a40965ccb0dd6abf948d3",
+  "bytes": 1770714,
+  "extracted_app": "/Users/apple/.codex/.chatgpt-projects/g-p-6ad5cfc2c7d481919b944041120a3142/github-filesearch/app/release/verification-v0112-fecabe34/FileSearch-v0.11.2/FileSearch.app",
+  "embedded_extensions_absent": true,
+  "strict_signature_verified": true,
+  "executable_hash_matches": true,
+  "launch_tested": true,
+  "app_icon_verified": true,
+  "localizations": [
+    {
+      "language": "zh-Hans",
+      "clean_shutdown": true,
+      "whole_smoke_seconds": 2.142734749999363,
+      "stderr": "FileSearch lifecycle: requested\nFileSearch lifecycle: index stopped; replying\nFileSearch lifecycle: reply returned\n",
+      "smoke": {
+        "background_transparency_percent": 15,
+        "context_titles": [
+          "打开",
+          "复制路径",
+          "在 Finder 中显示"
+        ],
+        "desktop_glass": true,
+        "desktop_search_font": 0,
+        "entries": 18,
+        "executable_path": "/Users/apple/.codex/.chatgpt-projects/g-p-6ad5cfc2c7d481919b944041120a3142/github-filesearch/app/release/verification-v0112-fecabe34/FileSearch-v0.11.2/FileSearch.app/Contents/MacOS/FileSearch",
+        "footprint_note": "This smoke report is functional and not a full performance acceptance run.",
+        "interface_language": "zh-Hans",
+        "main_search_font": 13,
+        "menu_bar_icon_template": true,
+        "menu_bar_icon_width": 18,
+        "menu_bar_tooltip": "文件搜索 · FileSearch",
+        "query": "notes",
+        "result_summary": "3 项结果 · 已显示 3 项",
+        "results": [
+          "Notes backup.tar.gz",
+          "Archived notes.pdf",
+          "Weekend notes.pdf"
+        ],
+        "root_paths": [
+          "/Users/apple/.codex/.chatgpt-projects/g-p-6ad5cfc2c7d481919b944041120a3142/github-filesearch/app/release/verification-v0112-fecabe34/FileSearch-v0.11.2/FileSearch.app/Contents/Resources/SampleFiles"
+        ],
+        "roots": 1,
+        "search_placeholder": "文件名或文件夹名",
+        "state": "范围已核对",
+        "suffixes": "pdf, .tar.gz",
+        "version": "0.11.2",
+        "window_prepared_from_main_ms": 868.492959,
+        "window_title": "文件搜索"
+      },
+      "menu_bar_icon_verified": true,
+      "bundled_sample_independent": true,
+      "query_verified": true,
+      "language_verified": true
+    },
+    {
+      "language": "en",
+      "clean_shutdown": true,
+      "whole_smoke_seconds": 2.030670583999381,
+      "stderr": "FileSearch lifecycle: requested\nFileSearch lifecycle: index stopped; replying\nFileSearch lifecycle: reply returned\n",
+      "smoke": {
+        "background_transparency_percent": 15,
+        "context_titles": [
+          "Open",
+          "Copy Path",
+          "Show in Finder"
+        ],
+        "desktop_glass": true,
+        "desktop_search_font": 0,
+        "entries": 18,
+        "executable_path": "/Users/apple/.codex/.chatgpt-projects/g-p-6ad5cfc2c7d481919b944041120a3142/github-filesearch/app/release/verification-v0112-fecabe34/FileSearch-v0.11.2/FileSearch.app/Contents/MacOS/FileSearch",
+        "footprint_note": "This smoke report is functional and not a full performance acceptance run.",
+        "interface_language": "en",
+        "main_search_font": 13,
+        "menu_bar_icon_template": true,
+        "menu_bar_icon_width": 18,
+        "menu_bar_tooltip": "FileSearch · File Search",
+        "query": "notes",
+        "result_summary": "3 results · Showing 3",
+        "results": [
+          "Notes backup.tar.gz",
+          "Archived notes.pdf",
+          "Weekend notes.pdf"
+        ],
+        "root_paths": [
+          "/Users/apple/.codex/.chatgpt-projects/g-p-6ad5cfc2c7d481919b944041120a3142/github-filesearch/app/release/verification-v0112-fecabe34/FileSearch-v0.11.2/FileSearch.app/Contents/Resources/SampleFiles"
+        ],
+        "roots": 1,
+        "search_placeholder": "File or folder name",
+        "state": "范围已核对",
+        "suffixes": "pdf, .tar.gz",
+        "version": "0.11.2",
+        "window_prepared_from_main_ms": 1087.345834,
+        "window_title": "FileSearch"
+      },
+      "menu_bar_icon_verified": true,
+      "bundled_sample_independent": true,
+      "query_verified": true,
+      "language_verified": true
+    }
+  ],
+  "clean_shutdown": true,
+  "menu_bar_icon_verified": true,
+  "bundled_sample_independent": true,
+  "query_verified": true,
+  "language_verified": true
+}

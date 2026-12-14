@@ -65,6 +65,20 @@ import SQLite3
         check("english-file-type",snapshot.search(SearchOptions(text:"笔记",suffixes:["pdf"],roots:[root.id]))!.entries.first!.kindLabel=="File")
         L10n.language = .simplifiedChinese
         check("checkpoint-not-advanced",store.meta("event_id")=="10")
+        // New contract: an identical scope must not rewrite rows, bump generation,
+        // or force a full snapshot rebuild. The event checkpoint still advances.
+        let identical=scanDirectory(root.path,root:root,excluded:[state.path])
+        let genBefore=store.generation
+        let unchanged1=try store.reconcile(root.path,root:root,result:identical,event:11)
+        let unchanged2=try store.reconcile(root.path,root:root,result:identical,event:12)
+        check("reconcile-no-change-skips-write",!unchanged1 && !unchanged2 && store.meta("event_id")=="12")
+        check("reconcile-no-change-keeps-generation",store.generation==genBefore)
+        check("gap-classify-protected",classifyGap(NSHomeDirectory()+"/Library/Mail","permission") == .protected)
+        check("gap-classify-permission",classifyGap("/tmp/private-folder","permission") == .permission)
+        check("gap-classify-cross-device",classifyGap("/tmp/other-volume","crossDevice") == .crossDevice)
+        check("gap-classify-unconfirmed",classifyGap(NSHomeDirectory(),"unconfirmed") == .unconfirmed)
+        let duplicate=AccessGap(path:"/tmp/x",reason:.permission)
+        check("gap-deduplicates-by-path-and-reason",Set([duplicate,duplicate]).count==1)
         let cacheURL=state.appendingPathComponent("snapshot.bin");try Data("broken".utf8).write(to:cacheURL)
         do{_ = try SearchSnapshot(url:cacheURL);check("corrupt-cache-rejected",false)}catch{check("corrupt-cache-rejected",true)}
         snapshot=try store.writeSnapshot();check("cache-rebuild-from-sqlite",snapshot.count==scan.entries.count)
@@ -110,6 +124,7 @@ import SQLite3
         latest=nil;service=IndexService(directory:migrationState,sampleRoot:updated.path,sampleRevision:"general-v1");connect();wait("sample-removed-restart",{latest != nil})
         check("removed-samples-not-reintroduced",!roots.contains{$0.sample})
         stopped=false;service!.shutdown{stopped=true};wait("migration-final-stop",{stopped})
+        try ScopeBoundaryTests.run(in: testDir.appendingPathComponent("boundary-tests"), eventsAvailable: supportsEvents, check: check)
         let result:[String:Any]=["checks":checks,"count":checks.count,"automatic_fsevents_tested":supportsEvents,"fixture":rootDir.path,"live_updates":updates,"last_state":phase]
         try JSONSerialization.data(withJSONObject:result,options:[.prettyPrinted,.sortedKeys]).write(to:workspace.appendingPathComponent("app/results/core-tests.json"))
         print("\(checks.count) checks passed; FSEvents=\(supportsEvents)")

@@ -1,0 +1,9 @@
+{
+  "app": "/Users/apple/.codex/.chatgpt-projects/g-p-6ad5cfc2c7d481919b944041120a3142/github-filesearch/app/dist/FileSearch.app",
+  "version": "0.11.2",
+  "source_revision": "2026-12-14-v0112-release",
+  "target": "arm64-macos14",
+  "icon": "AppIcon.icns",
+  "embedded_extensions": [],
+  "signing": "ad-hoc; personal development build, not notarized"
+}

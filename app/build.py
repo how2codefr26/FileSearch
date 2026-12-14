@@ -38,9 +38,9 @@ with zipfile.ZipFile(SAMPLE/'Documents/Weekly plan.xlsx','w',zipfile.ZIP_DEFLATE
 sources=sorted((ROOT/'Sources').glob('*.swift'))
 common=['xcrun','swiftc','-O','-target','arm64-apple-macosx14.0','-module-cache-path',str(ROOT/'build/module-cache')]
 subprocess.run(common+[str(p) for p in sources]+['-o',str(MACOS/'FileSearch')],check=True)
-info={'CFBundleIdentifier':'local.filesearch.app','CFBundleExecutable':'FileSearch','CFBundleName':'FileSearch','CFBundleDisplayName':'FileSearch','CFBundleIconFile':'AppIcon.icns','CFBundlePackageType':'APPL','CFBundleShortVersionString':'0.11','CFBundleVersion':'11','LSMinimumSystemVersion':'14.0','LSUIElement':True,'NSHighResolutionCapable':True}
+info={'CFBundleIdentifier':'local.filesearch.app','CFBundleExecutable':'FileSearch','CFBundleName':'FileSearch','CFBundleDisplayName':'FileSearch','CFBundleIconFile':'AppIcon.icns','CFBundlePackageType':'APPL','CFBundleShortVersionString':'0.11.2','CFBundleVersion':'13','LSMinimumSystemVersion':'14.0','LSUIElement':True,'NSHighResolutionCapable':True}
 (CONTENTS/'Info.plist').write_bytes(plistlib.dumps(info))
 subprocess.run(['codesign','--force','--sign','-',str(APP)],check=True)
 subprocess.run(['codesign','--verify','--deep','--strict',str(APP)],check=True)
-(ROOT/'results/build.json').write_text(json.dumps({'app':str(APP),'version':'0.11','target':'arm64-macos14','icon':'AppIcon.icns','embedded_extensions':[],'signing':'ad-hoc; personal development build, not notarized'},ensure_ascii=False,indent=2))
+(ROOT/'results/build.json').write_text(json.dumps({'app':str(APP),'version':'0.11.2','source_revision':'2026-12-14-v0112-release','target':'arm64-macos14','icon':'AppIcon.icns','embedded_extensions':[],'signing':'ad-hoc; personal development build, not notarized'},ensure_ascii=False,indent=2))
 print(APP)

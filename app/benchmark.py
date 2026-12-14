@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parent
 source=root.parent/'technical-validation/data/run-v011-neutral/index-1000000.sqlite'
 subprocess.run(['xcrun','swiftc','-O','-parse-as-library','-target','arm64-apple-macosx14.0',
                 '-module-cache-path',str(root/'build/module-cache'),str(root/'Sources/Localization.swift'),str(root/'Sources/ModelSearch.swift'),
-                str(root/'Sources/Store.swift'),str(root/'Tests/QueryBenchmark.swift'),'-o',str(root/'build/query-benchmark')],check=True)
+                str(root/'Sources/ScopeScanner.swift'),str(root/'Sources/Store.swift'),str(root/'Tests/QueryBenchmark.swift'),'-o',str(root/'build/query-benchmark')],check=True)
 output=root/'results/query-benchmark-v011.json'
 subprocess.run([str(root/'build/query-benchmark'),str(source),str(root/'testdata/benchmark-v011'),str(output)],check=True)
 report=json.loads(output.read_text())

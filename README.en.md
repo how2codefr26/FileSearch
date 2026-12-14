@@ -10,7 +10,7 @@ A native macOS filename search utility built with Swift and AppKit. Search index
 
 ## Status
 
-**v0.11 beta.** Apple Silicon only; deployment target macOS 14+. Existing testing was performed on M1 / macOS 26.6.2. This is an ad-hoc signed development build, not notarized; first launch may be blocked by macOS security checks. The interface supports Simplified Chinese and English, with instant switching in Settings.
+**v0.11.2 source and published download.** Apple Silicon only; deployment target macOS 14+. Existing testing was performed on M1 / macOS 26.6.2. This is an ad-hoc signed development build, not notarized; first launch may be blocked by macOS security checks. The interface supports Simplified Chinese and English, with instant switching in Settings. No folder is indexed by default.
 
 ## Features
 
@@ -22,14 +22,16 @@ A native macOS filename search utility built with Swift and AppKit. Search index
 - Native selection, double-click to open, and contextual open/copy-path/reveal-in-Finder actions.
 - Local SQLite storage, memory-mapped search snapshots, and FSEvents reconciliation for selected directories.
 - Menu bar access and an implemented `Control–Option–Space` shortcut; hardware triggering and conflicts still need environment-specific validation.
+- Access gaps are grouped by reason with copyable path lists; a warning appears before indexing an entire home directory.
+- Unchanged FSEvents batches reuse the published snapshot instead of rewriting it; new databases use incremental auto-vacuum.
 
 Search counts all matching entries in the selected indexed scopes and displays up to the first **500** sorted results. Search uses filename substrings, NFC normalization and ASCII case normalization, not full-text search, regular expressions, wildcards, or full Unicode case folding.
 
 ## Download the app
 
-**[Download FileSearch v0.11 for Apple Silicon](https://github.com/how2codefr26/FileSearch/raw/refs/tags/v0.11/downloads/FileSearch-v0.11-macOS-arm64.zip)** · [SHA-256](https://github.com/how2codefr26/FileSearch/raw/refs/tags/v0.11/downloads/FileSearch-v0.11-macOS-arm64.zip.sha256) · [Release notes](https://github.com/how2codefr26/FileSearch/releases/tag/v0.11)
+**[Download FileSearch v0.11.2 for Apple Silicon](https://github.com/how2codefr26/FileSearch/raw/refs/tags/v0.11.2/downloads/FileSearch-v0.11.2-macOS-arm64.zip)** · [SHA-256](https://github.com/how2codefr26/FileSearch/raw/refs/tags/v0.11.2/downloads/FileSearch-v0.11.2-macOS-arm64.zip.sha256) · [Release notes](https://github.com/how2codefr26/FileSearch/releases/tag/v0.11.2)
 
-Unzip, drag **FileSearch.app** into Applications, then open it. No Python, Swift, Xcode or compilation is required for the downloaded app. Initially only everyday sample files are indexed. Add your own internal-disk folders from Settings.
+Unzip, drag **FileSearch.app** into Applications, then open it. No Python, Swift, Xcode or compilation is required for the downloaded app. No folder is indexed by default, including the bundled samples. Add your own internal-disk folders from Settings → Add Folder…; the samples are only enrolled for acceptance/smoke runs via `--include-sample`.
 
 The app starts in Simplified Chinese. In **设置 → 界面语言**, select **English**; the change is immediate and remembered. File names and paths are not translated.
 
@@ -49,7 +51,7 @@ open app/dist/FileSearch.app
 
 Skip developer-tool installation if already installed. The build creates `app/dist/FileSearch.app`, generates synthetic sample files, and performs ad-hoc signing. Python 3 must be available separately if your tool installation does not provide it.
 
-At first launch, only bundled samples are indexed. Use **设置 → 添加目录…** (Settings → Add directory) to select an internal local-disk directory. Enable **显示常驻桌面搜索窗** for the desktop window. Closing the main window keeps the process running; quit from the menu bar.
+At first launch, no folder is indexed. Use **设置 → 添加目录…** (Settings → Add directory) to select an internal local-disk directory. Enable **显示常驻桌面搜索窗** for the desktop window. Closing the main window keeps the process running; quit from the menu bar.
 
 Use arrow keys to select, Enter to open, Command–Enter to reveal in Finder, and Escape to hide the main window.
 
@@ -71,7 +73,7 @@ The current benchmark uses one million synthetic records with everyday example n
 
 ## Architecture and limitations
 
-Selected directories → initial enumeration / FSEvents → SQLite transactions → atomically replaced versioned snapshot → background search → native AppKit windows.
+Selected directories → initial enumeration / FSEvents → SQLite transactions (unchanged batches only advance the event checkpoint) → atomically replaced versioned snapshot when entries actually change → background search → native AppKit windows.
 
 Only internal local disks are currently accepted. Symlinks are not followed and package contents are not expanded. Complete whole-disk onboarding, permission recovery, database recovery, large-scan memory control, Intel builds, cross-version testing, full-text search and file previews remain unfinished. The system WidgetKit extension was removed in v0.8; desktop search is provided by a persistent window.
 

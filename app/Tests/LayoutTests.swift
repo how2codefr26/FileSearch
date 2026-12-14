@@ -41,7 +41,7 @@ import AppKit
         check("reduced-transparency-solid-fallback",alpha(desktop)==1 && desktop.surface!.glass.isHidden)
         owner.preferences.desktopGlass=true;desktop.applySurface()
         check("glass-on-clears-solid-layer",alpha(desktop)==0)
-        let root=RootScope(id:1,path:temp.path,sample:true,volume:"fixture")
+        let root=RootScope(id:1,path:temp.path,sample:true,volume:"fixture",identity:selectedDirectoryID(temp.path))
         let entries=scanDirectory(temp.path,root:root).entries.filter{$0.name.hasSuffix(".txt")}.sorted{$0.name<$1.name}
         desktop.displayed=entries;desktop.table.reloadData();layout(desktop)
         let row=desktop.table.view(atColumn:0,row:0,makeIfNecessary:true) as! FileRowView;row.layoutSubtreeIfNeeded()
@@ -71,8 +71,15 @@ import AppKit
         owner.preferences.desktop=true;settings.reload();check("glass-controls-enabled",settings.transparency.isEnabled)
         settings.transparency.doubleValue=60.2;settings.changeTransparency()
         check("background-only-live-update",abs(desktop.surface!.glass.alphaValue-0.4)<0.001 && desktop.window.alphaValue==1)
-        RunLoop.current.run(until:Date().addingTimeInterval(0.3))
-        check("transparency-persisted",abs(Preferences.load(from:owner.prefURL).desktopOpacity-0.4)<0.001)
+        // Preference saves are debounced by 0.2s; poll instead of relying on a
+        // single 0.3s sleep, which is too tight when the machine is busy.
+        var savedOpacity=0.0
+        for _ in 0..<30{
+            RunLoop.current.run(until:Date().addingTimeInterval(0.1))
+            savedOpacity=Preferences.load(from:owner.prefURL).desktopOpacity
+            if abs(savedOpacity-0.4)<0.001{break}
+        }
+        check("transparency-persisted",abs(savedOpacity-0.4)<0.001)
         settings.glass.state = .off;settings.changeGlass()
         check("solid-mode-disables-slider",!settings.transparency.isEnabled && alpha(desktop)==1 && !Preferences.load(from:owner.prefURL).desktopGlass)
         for name in ["计划.xlsx","计划.xml","计划.txt"]{try Data().write(to:temp.appendingPathComponent(name))}
@@ -109,8 +116,22 @@ import AppKit
         let englishSettings=owner.settings!;englishSettings.language.selectItem(at:0);englishSettings.changeLanguage()
         check("switch-back-to-chinese",owner.main.search.placeholderString=="文件名或文件夹名" && owner.settings!.window.title=="文件搜索设置" && Preferences.load(from:owner.prefURL).language == .simplifiedChinese)
         check("language-cancels-old-menu",!owner.main.validateMenuItem(englishMenu.items[0]))
+        var pendingRoot = root
+        pendingRoot.needsSelection = true
+        owner.roots = [pendingRoot]
+        let currentSettings = owner.settings!
+        func hasReselectButton() -> Bool {
+            currentSettings.reload()
+            return currentSettings.rootsStack.arrangedSubviews.flatMap(\.subviews).contains {
+                guard let button = $0 as? NSButton else { return false }
+                return button.title == tr("重新选择…") && button.tag == Int(root.id)
+            }
+        }
+        check("unconfirmed-location-offers-reselection", hasReselectButton())
+        owner.roots = [root]
+        check("confirmed-location-hides-reselection", !hasReselectButton())
         let output:[String:Any]=["count":checks.count,"checks":checks,"visual_screenshot_verified":false,"note":"Invisible AppKit layout and safe action dispatch checks; open/reveal/copy recorded without external side effects."]
-        try JSONSerialization.data(withJSONObject:output,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:"app/results/layout-tests-v011.json"))
+        try JSONSerialization.data(withJSONObject:output,options:[.prettyPrinted,.sortedKeys]).write(to:URL(fileURLWithPath:"app/results/layout-tests-v0112.json"))
         print("\(checks.count) layout checks passed")
     }
 }
